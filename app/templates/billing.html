@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>New bill</h1>
+<form method="post" class="card" id="bill-form">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Search product <input id="search" type="search" placeholder="Type a name, then press Enter to add it"></label>
+  <ul id="results"></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Amount</th><th></th></tr></thead>
+    <tbody id="items"></tbody>
+  </table></div>
+  <label class="inline">Discount % <input id="discount" name="discount" type="number" min="0" max="100" step="0.01" value="{{ discount }}"></label>
+  <p>Subtotal: <b id="subtotal"></b> &nbsp; Discount: <b id="off"></b> &nbsp; Total: <b id="total" class="big"></b></p>
+  <button>Save bill</button>
+</form>
+<script>
+  // The browser only previews the total. The server recalculates and validates everything.
+  const products = {{ products|tojson }};
+  const saved = {{ rows|tojson }};
+  const byId = new Map(products.map(p => [String(p.product_id), p]));
+  const items = document.getElementById('items');
+  const search = document.getElementById('search');
+  const results = document.getElementById('results');
+  const money = n => '₹' + n.toFixed(2);
+
+  function addRow(id, quantity = 1) {
+    const product = byId.get(String(id));
+    if (!product) return;
+    const existing = items.querySelector(`tr[data-id="${product.product_id}"] input[name="quantity"]`);
+    if (existing) { existing.value = Number(existing.value) + Number(quantity); return update(); }
+    const row = items.insertRow();
+    row.dataset.id = product.product_id;
+    row.insertCell().textContent = `${product.name} (${product.stock_qty} in stock)`;
+    row.insertCell().textContent = money(product.unit_price);
+    row.insertCell().innerHTML =
+      `<input type="hidden" name="product_id" value="${product.product_id}">
+       <input name="quantity" type="number" min="1" max="${product.stock_qty}" required>`;
+    row.querySelector('input[name="quantity"]').value = quantity;
+    row.insertCell();
+    row.insertCell().innerHTML = '<button type="button" class="danger">Remove</button>';
+    row.querySelector('button').onclick = () => { row.remove(); update(); };
+    update();
+  }
+
+  function update() {
+    let subtotal = 0;
+    for (const row of items.rows) {
+      const amount = byId.get(row.dataset.id).unit_price * (Number(row.querySelector('input[name="quantity"]').value) || 0);
+      row.cells[3].textContent = money(amount);
+      subtotal += amount;
+    }
+    const off = subtotal * (Number(document.getElementById('discount').value) || 0) / 100;
+    document.getElementById('subtotal').textContent = money(subtotal);
+    document.getElementById('off').textContent = money(off);
+    document.getElementById('total').textContent = money(subtotal - off);
+  }
+
+  const matches = () => {
+    const text = search.value.trim().toLowerCase();
+    return text ? products.filter(p => p.name.toLowerCase().includes(text)).slice(0, 8) : [];
+  };
+  function pick(id) { addRow(id); search.value = ''; results.replaceChildren(); search.focus(); }
+
+  search.addEventListener('input', () => {
+    results.replaceChildren(...matches().map(p => {
+      const li = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'light';
+      button.textContent = `${p.name} - ${money(p.unit_price)}`;
+      button.onclick = () => pick(p.product_id);
+      li.append(button);
+      return li;
+    }));
+  });
+  search.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();                      // do not submit the bill
+    const first = matches()[0];
+    if (first) pick(first.product_id);
+  });
+  items.addEventListener('input', update);
+  document.getElementById('discount').addEventListener('input', update);
+  saved.forEach(([id, quantity]) => addRow(id, quantity));   // restore after an error
+  update();
+</script>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Welcome, {{ session.username }}</h1>
+<p><a class="button" href="{{ url_for('billing.new_bill') }}">Create a new bill</a></p>
+<section class="card">
+  <h2>Your recent bills</h2>
+  {% if sales %}
+  <table><tr><th>Bill</th><th>Date</th><th>Time</th><th>Total</th></tr>
+    {% for s in sales %}
+    <tr><td><a href="{{ url_for('billing.bill', sale_id=s.sale_id) }}">#{{ s.sale_id }}</a></td>
+        <td>{{ s.sale_date }}</td><td>{{ s.sale_time }}</td><td>{{ s.total_amount|money }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No bills yet.</p>{% endif %}
+</section>
+{% endblock %}

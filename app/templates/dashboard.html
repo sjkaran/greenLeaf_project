@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import table %}
+{% block content %}
+<h1>Owner dashboard</h1>
+<div class="stats">
+  <div class="card"><span>Revenue today</span><b>{{ today_revenue|money }}</b></div>
+  <div class="card"><span>Bills today</span><b>{{ today_bills }}</b></div>
+  <div class="card"><span>Revenue this month</span><b>{{ kpi.total_revenue|money }}</b></div>
+  <div class="card"><span>Average bill (month)</span><b>{{ kpi.average_bill|money }}</b></div>
+  <div class="card"><span>Low-stock items</span><b>{{ kpi.low_stock_count }}</b></div>
+  <div class="card"><span>Top category</span><b>{{ kpi.top_category }}</b><span>{{ kpi.top_category_share }}% of revenue</span></div>
+</div>
+<section class="card">
+  <h2>⚠️ Low stock: reorder these</h2>
+  {{ table(low, [('product','Product'),('stock_qty','In stock'),('reorder_level','Reorder level'),('supplier','Supplier'),('phone','Phone')], "All products are sufficiently stocked.") }}
+</section>
+<section class="card">
+  <h2>⏰ Expired or expiring within 15 days</h2>
+  {{ table(expiry, [('product','Product'),('stock_qty','In stock'),('expiry_date','Expiry date'),('days_left','Days left')], "Nothing is close to expiry.") }}
+</section>
+{% endblock %}

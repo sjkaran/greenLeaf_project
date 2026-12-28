@@ -1,0 +1,12 @@
+{% macro table(rows, columns, empty="Nothing to show.") %}
+  {% if rows %}
+  <div class="scroll"><table>
+    <tr>{% for key, title in columns %}<th>{{ title }}</th>{% endfor %}</tr>
+    {% for row in rows %}
+    <tr>{% for key, title in columns %}
+      <td>{% if key == 'revenue' %}{{ row[key]|money }}{% else %}{{ row[key] if row[key] is not none else '-' }}{% endif %}</td>
+    {% endfor %}</tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="muted">{{ empty }}</p>{% endif %}
+{% endmacro %}

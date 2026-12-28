@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GreenLeaf Grocers{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <strong>🌿 GreenLeaf Grocers</strong>
+    {% if session.user_id %}
+    <nav>
+      <a href="{{ url_for('dashboard.home') }}">Dashboard</a>
+      <a href="{{ url_for('billing.new_bill') }}">Billing</a>
+      {% if session.role == 'admin' %}
+      <a href="{{ url_for('products.index') }}">Products</a>
+      <a href="{{ url_for('products.suppliers') }}">Suppliers</a>
+      <a href="{{ url_for('reports.index') }}">Reports</a>
+      {% endif %}
+    </nav>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <span>{{ session.username }} ({{ session.role }})</span>
+      <button class="light">Log out</button>
+    </form>
+    {% endif %}
+  </header>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

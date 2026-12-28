@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" class="card narrow">
+  <h1>{{ 'Edit' if product_id else 'Add' }} product</h1>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Name <input name="name" maxlength="100" required value="{{ product.get('name','') }}"></label>
+  <label>Category <input name="category" list="cats" maxlength="50" required value="{{ product.get('category','') }}"></label>
+  <datalist id="cats">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+  <label>Unit price (₹) <input name="unit_price" type="number" step="0.01" min="0.01" required value="{{ product.get('unit_price','') }}"></label>
+  <label>Stock quantity <input name="stock_qty" type="number" min="0" required value="{{ product.get('stock_qty','') }}"></label>
+  <label>Reorder level <input name="reorder_level" type="number" min="0" required value="{{ product.get('reorder_level','') }}"></label>
+  <label>Expiry date (optional) <input name="expiry_date" type="date" value="{{ product.get('expiry_date') or '' }}"></label>
+  <label>Supplier <select name="supplier_id"><option value="">None</option>
+    {% for s in suppliers %}<option value="{{ s.supplier_id }}" {{ 'selected' if product.get('supplier_id')|string == s.supplier_id|string }}>{{ s.name }}</option>{% endfor %}
+  </select></label>
+  <button>Save</button>
+  <a href="{{ url_for('products.index') }}">Cancel</a>
+</form>
+{% endblock %}

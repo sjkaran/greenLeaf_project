@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "macros.html" import table %}
+{% macro export(name) %}<a class="export" href="{{ url_for('reports.export', name=name, start=start, end=end, by=by) }}">Export CSV</a>{% endmacro %}
+{% block content %}
+<h1>Sales and inventory reports</h1>
+<form class="card row">
+  <label class="inline">From <input type="date" name="start" value="{{ start }}"></label>
+  <label class="inline">To <input type="date" name="end" value="{{ end }}"></label>
+  <label class="inline">Charts show
+    <select name="by">
+      <option value="revenue" {{ 'selected' if by == 'revenue' }}>Revenue</option>
+      <option value="quantity" {{ 'selected' if by == 'quantity' }}>Quantity</option>
+    </select></label>
+  <button>Apply</button>
+</form>
+<div class="stats">
+  <div class="card"><span>Total revenue</span><b>{{ kpi.total_revenue|money }}</b></div>
+  <div class="card"><span>Bills</span><b>{{ kpi.bills }}</b></div>
+  <div class="card"><span>Average bill value</span><b>{{ kpi.average_bill|money }}</b></div>
+  <div class="card"><span>Stock turnover</span><b>{{ kpi.stock_turnover }}</b></div>
+  <div class="card"><span>Low-stock items</span><b>{{ kpi.low_stock_count }}</b></div>
+  <div class="card"><span>Top category share</span><b>{{ kpi.top_category_share }}%</b><span>{{ kpi.top_category }}</span></div>
+</div>
+<div class="charts">
+  {% for chart in charts %}<img class="card" alt="Sales chart" src="data:image/png;base64,{{ chart }}">{% else %}<p>No sales in this period.</p>{% endfor %}
+</div>
+<section class="card"><h2>Top 10 products {{ export('top') }}</h2>
+  {{ table(top, [('product','Product'),('category','Category'),('quantity','Units'),('revenue','Revenue')]) }}</section>
+<section class="card"><h2>Category-wise sales share {{ export('category') }}</h2>
+  {{ table(share, [('category','Category'),('quantity','Units'),('revenue','Revenue'),('share_percent','Share % (by ' ~ by ~ ')')]) }}</section>
+<section class="card"><h2>Monthly sales {{ export('monthly') }}</h2>
+  {{ table(monthly, [('month','Month'),('bills','Bills'),('quantity','Units'),('revenue','Revenue')]) }}</section>
+<section class="card"><h2>Daily sales {{ export('daily') }}</h2>
+  <div class="tall">{{ table(daily, [('date','Date'),('bills','Bills'),('quantity','Units'),('revenue','Revenue')]) }}</div></section>
+<section class="card"><h2>Low stock {{ export('low_stock') }}</h2>
+  {{ table(low, [('product','Product'),('stock_qty','In stock'),('reorder_level','Reorder level'),('supplier','Supplier')]) }}</section>
+<section class="card"><h2>Expiry: within 15 days or expired {{ export('expiry') }}</h2>
+  {{ table(expiry, [('product','Product'),('stock_qty','In stock'),('expiry_date','Expiry date'),('days_left','Days left')]) }}</section>
+<section class="card"><h2>Slow-moving: 5 units or fewer in the last 30 days {{ export('slow') }}</h2>
+  {{ table(slow, [('product','Product'),('category','Category'),('stock_qty','In stock'),('sold_30_days','Sold (30 days)')]) }}</section>
+{% endblock %}
