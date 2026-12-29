@@ -32,6 +32,13 @@ python run.py                    # open http://127.0.0.1:5000
 
 These are demo passwords. Change them before any real use.
 
+## Deploy on Render (free)
+1. Push this repository to GitHub.
+2. On render.com choose **New > Blueprint**, select the repository and confirm. `render.yaml` holds the settings.
+
+The free service sleeps after 15 minutes without visitors, so the first visit afterwards takes about a minute.
+Its files are erased on restart, so the demo data is generated again and changes made on the live site are lost.
+
 ## Run the tests
 ```bash
 python -m pytest -v
